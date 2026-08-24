@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E9EAE4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Start Line">
+<title>Start Line — range drill</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --pine:#12211B; --slate:#5C6B62; --line:#C7CABF; --chalk:#E9EAE4; --paper:#F5F5F0;
+  --s0:#8C2F39; --s1:#C07A16; --s2:#456C8C; --s3:#2F7A4E;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--chalk);color:var(--pine);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  -webkit-tap-highlight-color:transparent;overscroll-behavior-y:contain}
+body{padding:max(18px,env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));
+  max-width:520px;margin:0 auto}
+header{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;
+  border-bottom:2px solid var(--pine);padding-bottom:10px;margin-bottom:16px}
+.eyebrow{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:var(--slate)}
+h1{font-size:30px;line-height:1;font-weight:800;letter-spacing:-.03em;margin:4px 0 0}
+.muted{color:var(--slate)} .sm{font-size:12px}
+.brief{font-size:15px;line-height:1.5;margin:0 0 18px;color:#33443b}
+.brief.focus{background:var(--paper);border-left:3px solid var(--s3);padding:12px 14px;margin:16px 0}
+.label{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--slate);margin:0 0 10px}
+
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:20px}
+.chip{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 2px;
+  background:var(--paper);border:1.5px solid var(--line);border-radius:2px;color:var(--pine);
+  font:inherit;cursor:pointer;transition:transform .08s ease}
+.chip .tag{font-size:19px;font-weight:800;letter-spacing:-.02em}
+.chip .avg{font-size:9px;letter-spacing:.06em;color:var(--slate);font-family:ui-monospace,Menlo,monospace}
+.chip.on{background:var(--pine);border-color:var(--pine);color:var(--chalk)}
+.chip.on .avg{color:#9fb3a6}
+.chip:active{transform:scale(.96)}
+
+.cta{width:100%;padding:17px;background:var(--pine);color:var(--chalk);border:none;border-radius:2px;
+  font:inherit;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:8px}
+.cta:disabled{background:var(--line);color:#7d8880}
+.ghost{padding:11px 14px;background:transparent;border:1.5px solid var(--line);border-radius:2px;
+  color:var(--pine);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.ghost.wide{width:100%;margin-top:8px;padding:14px}
+.ghost:disabled{opacity:.4}
+.row{display:flex;gap:8px}.row .wide{flex:1;margin-top:8px}
+
+.resume{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--paper);
+  border:1.5px solid var(--line);padding:12px 14px;margin-bottom:18px;border-radius:2px}
+.solid{padding:11px 16px;background:var(--pine);color:var(--chalk);border:none;border-radius:2px;
+  font:inherit;font-weight:700;cursor:pointer}
+
+.legend{margin-top:24px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}
+.legend-row{display:flex;align-items:center;gap:12px}
+.legend-row .pts{font-size:13px;font-weight:800}
+
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 4px;
+  background:var(--paper);border:1.5px solid var(--line);border-radius:2px;color:var(--pine);font:inherit;cursor:pointer}
+.tab .t{font-size:14px;font-weight:800}
+.tab .p{font-size:24px;font-weight:800;line-height:1.05;font-family:ui-monospace,Menlo,monospace}
+.tab .n{font-size:10px;color:var(--slate);font-family:ui-monospace,Menlo,monospace}
+.tab.on{background:var(--pine);border-color:var(--pine);color:var(--chalk)}
+.tab.on .n{color:#9fb3a6}
+
+.dots{display:flex;gap:5px;justify-content:center;margin-bottom:14px}
+.dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line)}
+
+.pad{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.flight{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;
+  padding:12px 6px 10px;background:var(--paper);border:2px solid;border-radius:2px;font:inherit;
+  color:var(--pine);cursor:pointer;transition:transform .07s ease}
+.flight:active{transform:scale(.97);background:#fff}
+.flight .v{position:absolute;top:8px;left:10px;font-size:22px;font-weight:800;
+  font-family:ui-monospace,Menlo,monospace;line-height:1}
+.flight .cap{font-size:11px;font-weight:600;color:var(--slate)}
+
+.card{background:var(--paper);border:1.5px solid var(--line);padding:13px 14px;margin-bottom:10px;border-radius:2px}
+.card-head{display:flex;align-items:baseline;justify-content:space-between}
+.card-head .name{font-size:15px;font-weight:700}
+.card-head .score{font-size:26px;font-weight:800;font-family:ui-monospace,Menlo,monospace}
+.card-head .of{font-size:13px;color:var(--slate);font-weight:600}
+.bar{height:6px;background:var(--line);margin:9px 0 8px}
+.bar span{display:block;height:100%;background:var(--s3)}
+.counts{display:flex;gap:14px;font-size:12px;font-family:ui-monospace,Menlo,monospace;color:var(--slate)}
+.counts i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}
+
+.table{border-top:1px solid var(--line);margin-bottom:22px}
+.trow{display:grid;grid-template-columns:34px 1fr auto auto;gap:10px;align-items:center;
+  padding:9px 2px;border-bottom:1px solid var(--line);font-size:13px}
+.trow .tg{font-weight:800}.trow .nm{color:var(--slate)}
+.trow .mono{font-family:ui-monospace,Menlo,monospace;font-weight:700}
+.trow .dim{font-weight:500;color:var(--slate);font-size:11px}
+
+.srow{display:flex;align-items:center;gap:12px;padding:9px 2px;border-bottom:1px solid var(--line)}
+.srow .dt{font-size:12px;color:var(--slate);width:52px;flex:none;font-family:ui-monospace,Menlo,monospace}
+.srow .cl{display:flex;gap:6px;flex-wrap:wrap}
+.pill{display:inline-flex;gap:5px;align-items:baseline;background:var(--paper);border:1px solid var(--line);
+  padding:3px 7px;font-size:11px;font-weight:700}
+.pill b{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.foot{margin-top:28px;border-top:1px solid var(--line);padding-top:12px;display:flex;gap:8px}
+button:focus-visible{outline:2px solid var(--s2);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div><div class="eyebrow">Range drill</div><h1>Start Line</h1></div>
+  <button class="ghost" id="nav"></button>
+</header>
+<main id="app"></main>
+
+<script>
+const CLUBS=[
+ {id:"lw",tag:"60",name:"60° wedge"},{id:"sw",tag:"56",name:"56° wedge"},
+ {id:"aw",tag:"AW",name:"A wedge"},{id:"pw",tag:"PW",name:"P wedge"},
+ {id:"9i",tag:"9",name:"9 iron"},{id:"8i",tag:"8",name:"8 iron"},{id:"7i",tag:"7",name:"7 iron"},
+ {id:"6i",tag:"6",name:"6 iron"},{id:"5i",tag:"5",name:"5 iron"},
+ {id:"4h",tag:"4H",name:"4 hybrid"},{id:"3h",tag:"3H",name:"3 hybrid"},
+ {id:"3w",tag:"3W",name:"3 wood"},{id:"dr",tag:"DR",name:"Driver"}];
+const SHOTS=10;
+const SCORES=[
+ {v:3,short:"To the flag",label:"Right start, draws to flag",color:"var(--s3)",path:"M30,78 C33,56 34,30 30,12"},
+ {v:2,short:"Overdrawn",label:"Right start, overdrawn",color:"var(--s2)",path:"M30,78 C33,56 31,30 14,13"},
+ {v:1,short:"Held right",label:"Right start, curves right",color:"var(--s1)",path:"M30,78 C32,56 38,34 50,13"},
+ {v:0,short:"Started left",label:"Starts left",color:"var(--s0)",path:"M30,78 C28,56 22,32 12,13"}];
+const COL=["var(--s0)","var(--s1)","var(--s2)","var(--s3)"];
+const club=id=>CLUBS.find(c=>c.id===id)||{tag:"?",name:"?"};
+const sum=a=>(a||[]).reduce((x,y)=>x+y,0);
+const $=s=>document.querySelector(s);
+
+const load=(k,f)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+
+let sessions=load("sl.sessions",[]);
+let draft=load("sl.draft",null);
+let S={view:"setup",picked:[],shots:{},log:[],active:null,startedAt:null,toast:""};
+const buzz=(m=12)=>{try{navigator.vibrate&&navigator.vibrate(m)}catch(e){}};
+const total=id=>sum(S.shots[id]); const done=id=>(S.shots[id]||[]).length;
+
+function flight(p,color,size){const w=54*size,h=79*size;return `<svg viewBox="0 0 60 88" width="${w}" height="${h}" aria-hidden="true">
+<line x1="30" y1="82" x2="30" y2="10" stroke="var(--line)" stroke-width="1.5" stroke-dasharray="3 4"/>
+<path d="M30,12 L30,4 M30,4 L39,7 L30,10" fill="none" stroke="var(--line)" stroke-width="1.5"/>
+<path d="${p}" fill="none" stroke="${color}" stroke-width="3.2" stroke-linecap="round"/>
+<circle cx="30" cy="79" r="3.4" fill="${color}"/></svg>`}
+
+function saveDraft(){ if(S.view!=="log")return;
+  save("sl.draft",{picked:S.picked,shots:S.shots,log:S.log,active:S.active,startedAt:S.startedAt}) }
+
+function render(){
+  $("#nav").textContent = S.view==="history" ? "New session" : "History";
+  const a=$("#app"); let h="";
+
+  if(S.view==="setup"){
+    if(draft&&draft.picked&&draft.picked.length){
+      h+=`<div class="resume"><div><strong>Session in progress</strong>
+      <div class="muted sm">${draft.picked.map(i=>club(i).tag).join(" · ")}</div></div>
+      <button class="solid" data-act="resume">Resume</button></div>`}
+    h+=`<p class="brief">Start the ball just right of target. Ten shots a club, three points a shot,
+      <strong>20+ per club</strong> is the bar.</p>
+      <div class="label">Pick your clubs <span class="muted sm">(${S.picked.length}/3)</span></div><div class="grid">`;
+    CLUBS.forEach(c=>{
+      const runs=sessions.filter(s=>(s.shots[c.id]||[]).length).map(s=>sum(s.shots[c.id]));
+      const avg=runs.length?Math.round(runs.reduce((x,y)=>x+y,0)/runs.length):null;
+      h+=`<button class="chip${S.picked.includes(c.id)?" on":""}" data-act="pick" data-id="${c.id}">
+        <span class="tag">${c.tag}</span><span class="avg">${avg==null?"—":"avg "+avg}</span></button>`});
+    h+=`</div><button class="cta" data-act="start" ${S.picked.length?"":"disabled"}>
+      ${S.picked.length?"Start · "+S.picked.length*SHOTS+" shots":"Pick at least one club"}</button><div class="legend">`;
+    SCORES.forEach(s=>{h+=`<div class="legend-row">${flight(s.path,s.color,.42)}
+      <div><div class="pts" style="color:${s.color}">${s.v} pt${s.v===1?"":"s"}</div>
+      <div class="muted sm">${s.label}</div></div></div>`});
+    h+=`</div>`;
+  }
+
+  else if(S.view==="log"){
+    h+=`<div class="tabs">`;
+    S.picked.forEach(id=>{h+=`<button class="tab${id===S.active?" on":""}" data-act="tab" data-id="${id}">
+      <span class="t">${club(id).tag}</span><span class="p">${total(id)}</span>
+      <span class="n">${done(id)}/10</span></button>`});
+    h+=`</div><div class="dots">`;
+    const cur=S.shots[S.active]||[];
+    for(let i=0;i<SHOTS;i++){const c=i<cur.length?COL[cur[i]]:"";
+      h+=`<span class="dot" style="${c?`background:${c};border-color:${c}`:""}"></span>`}
+    h+=`</div><div class="pad">`;
+    SCORES.forEach(s=>{h+=`<button class="flight" data-act="tap" data-v="${s.v}" style="border-color:${s.color}">
+      <span class="v" style="color:${s.color}">${s.v}</span>${flight(s.path,s.color,.95)}
+      <span class="cap">${s.short}</span></button>`});
+    h+=`</div><div class="row"><button class="ghost wide" data-act="undo" ${S.log.length?"":"disabled"}>Undo last shot</button>
+      <button class="ghost wide" data-act="end">End session</button></div>`;
+  }
+
+  else if(S.view==="summary"){
+    const scored=S.picked.filter(id=>done(id)>0);
+    h+=`<div class="label">Session card</div>`;
+    scored.forEach(id=>{const arr=S.shots[id]||[],pts=sum(arr),max=arr.length*3||1;
+      const counts=[0,1,2,3].map(v=>arr.filter(x=>x===v).length);
+      h+=`<div class="card"><div class="card-head"><span class="name">${club(id).name}</span>
+        <span class="score" style="color:${pts>=20?"var(--s3)":"var(--pine)"}">${pts}<span class="of"> / ${max}</span></span></div>
+        <div class="bar"><span style="width:${(pts/max)*100}%"></span></div><div class="counts">
+        ${counts.map((n,v)=>`<span><i style="background:${COL[v]}"></i>${n}</span>`).join("")}</div></div>`});
+    const low=scored.slice().sort((x,y)=>total(x)-total(y))[0];
+    if(low)h+=`<p class="brief focus">Next session, lead with the <strong>${club(low).name}</strong> — lowest at ${total(low)}.</p>`;
+    h+=`<button class="cta" data-act="finish">Save session</button>
+        <button class="ghost wide" data-act="back">Back to logging</button>`;
+  }
+
+  else {
+    if(S.toast)h+=`<div class="card" style="background:var(--pine);color:var(--chalk);border:none">${S.toast}</div>`;
+    if(!sessions.length){h+=`<p class="brief">No sessions yet. Pick three clubs and hit ten balls with each.</p>`}
+    else{
+      h+=`<div class="label">By club</div><div class="table">`;
+      CLUBS.filter(c=>sessions.some(s=>(s.shots[c.id]||[]).length)).forEach(c=>{
+        const runs=sessions.filter(s=>(s.shots[c.id]||[]).length).map(s=>sum(s.shots[c.id]));
+        const avg=Math.round(runs.reduce((x,y)=>x+y,0)/runs.length*10)/10;
+        h+=`<div class="trow"><span class="tg">${c.tag}</span><span class="nm">${c.name}</span>
+          <span class="mono">${avg}</span><span class="mono dim">best ${Math.max.apply(null,runs)}</span></div>`});
+      h+=`</div><div class="label">Sessions</div>`;
+      sessions.forEach(s=>{h+=`<div class="srow"><span class="dt">${new Date(s.date).toLocaleDateString(undefined,{month:"short",day:"numeric"})}</span>
+        <span class="cl">${s.picked.map(id=>`<span class="pill">${club(id).tag}<b>${sum(s.shots[id])}</b></span>`).join("")}</span></div>`});
+      h+=`<div class="foot"><button class="ghost" data-act="export">Copy as CSV</button>
+        <button class="ghost" data-act="wipe">Clear history</button></div>`;
+    }
+  }
+  a.innerHTML=h;
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]"); if(!b)return;
+  const act=b.dataset.act;
+
+  if(act==="pick"){buzz(8);const id=b.dataset.id;
+    S.picked=S.picked.includes(id)?S.picked.filter(x=>x!==id):(S.picked.length>=4?S.picked:S.picked.concat(id))}
+
+  else if(act==="start"){S.shots={};S.picked.forEach(id=>S.shots[id]=[]);
+    S.log=[];S.active=S.picked[0];S.startedAt=Date.now();draft=null;S.view="log";saveDraft()}
+
+  else if(act==="resume"){S.picked=draft.picked;S.shots=draft.shots;S.log=draft.log||[];
+    S.active=draft.active||draft.picked[0];S.startedAt=draft.startedAt||Date.now();draft=null;S.view="log"}
+
+  else if(act==="tab"){buzz(6);S.active=b.dataset.id}
+
+  else if(act==="tap"){buzz();const v=+b.dataset.v;
+    S.shots[S.active]=(S.shots[S.active]||[]).concat(v);S.log.push(S.active);
+    if(S.shots[S.active].length>=SHOTS){
+      const next=S.picked.find(id=>(S.shots[id]||[]).length<SHOTS);
+      if(next)S.active=next; else S.view="summary"}
+    saveDraft()}
+
+  else if(act==="undo"){if(!S.log.length)return;buzz(6);
+    const last=S.log.pop();S.shots[last]=S.shots[last].slice(0,-1);S.active=last;saveDraft()}
+
+  else if(act==="end"){S.view="summary"}
+  else if(act==="back"){S.view="log"}
+
+  else if(act==="finish"){
+    sessions=[{id:String(S.startedAt),date:new Date(S.startedAt).toISOString(),picked:S.picked,shots:S.shots}]
+      .concat(sessions).slice(0,120);
+    S.toast=save("sl.sessions",sessions)?"Session saved":"Couldn’t save — storage is full or blocked";
+    try{localStorage.removeItem("sl.draft")}catch(e){}
+    S={view:"history",picked:[],shots:{},log:[],active:null,startedAt:null,toast:S.toast};
+    setTimeout(()=>{S.toast="";render()},2500)}
+
+  else if(act==="export"){
+    let csv="date,club,shot,points\n";
+    sessions.forEach(s=>s.picked.forEach(id=>(s.shots[id]||[]).forEach((v,i)=>{
+      csv+=`${s.date.slice(0,10)},${club(id).name},${i+1},${v}\n`})));
+    try{navigator.clipboard.writeText(csv);S.toast="CSV copied to clipboard"}catch(e){S.toast="Copy failed"}
+    setTimeout(()=>{S.toast="";render()},2500)}
+
+  else if(act==="wipe"){if(confirm("Delete every saved session? This can't be undone.")){
+    sessions=[];save("sl.sessions",[])}}
+
+  render();
+});
+
+$("#nav").addEventListener("click",()=>{
+  S.view = S.view==="history" ? "setup" : "history";
+  if(S.view==="setup")draft=load("sl.draft",null);
+  render();
+});
+
+render();
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
